@@ -30,6 +30,22 @@ export const serverRoutes: ServerRoute[] = [
     path: 'pesquisa/:nome',
     renderMode: RenderMode.Client,
   },
+  // Telas de acesso: só no navegador. Pré-renderizadas, mostravam a tela
+  // inteira antes do app checar a sessão (quem está logado via o login
+  // piscar antes de ir para a home). No navegador, o visitanteGuard decide
+  // antes de qualquer coisa aparecer.
+  {
+    path: 'login',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'cadastro',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'recuperar-senha',
+    renderMode: RenderMode.Client,
+  },
   {
     path: 'resetar-senha/:token',
     renderMode: RenderMode.Client,
@@ -42,18 +58,6 @@ export const serverRoutes: ServerRoute[] = [
   },
   {
     path: 'home',
-    renderMode: RenderMode.Prerender,
-  },
-  {
-    path: 'login',
-    renderMode: RenderMode.Prerender,
-  },
-  {
-    path: 'cadastro',
-    renderMode: RenderMode.Prerender,
-  },
-  {
-    path: 'recuperar-senha',
     renderMode: RenderMode.Prerender,
   },
   {

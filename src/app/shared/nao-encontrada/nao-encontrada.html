@@ -1,0 +1,37 @@
+<section class="nao-encontrada">
+  <div class="aviso">
+    <span class="codigo" aria-hidden="true">404</span>
+    <h1>{{ titulo }}</h1>
+    <p>{{ mensagem }}</p>
+
+    <form class="busca" role="search" (ngSubmit)="buscar()">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input
+        name="termo"
+        [(ngModel)]="termo"
+        placeholder="Procure uma receita…"
+        aria-label="Procurar receitas"
+        autocomplete="off"
+      />
+      <button type="submit" [disabled]="!termo.trim()">Buscar</button>
+    </form>
+
+    <a class="inicio" routerLink="/home">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Ir para a página inicial
+    </a>
+  </div>
+
+  <div class="sugestoes">
+    @if (sugestoes() === null) {
+      <h2>As mais salvas do BraFood</h2>
+      <bra-recipe-card-skeleton [count]="4"></bra-recipe-card-skeleton>
+    } @else if (sugestoes()!.length) {
+      <h2>As mais salvas do BraFood</h2>
+      <div class="grade">
+        @for (r of sugestoes(); track r.id) {
+          <bra-recipe-card [recipe]="r"></bra-recipe-card>
+        }
+      </div>
+    }
+  </div>
+</section>

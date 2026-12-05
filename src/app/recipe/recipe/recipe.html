@@ -1,6 +1,12 @@
 <bra-recipe-detail-skeleton *ngIf="loadingRecipe"></bra-recipe-detail-skeleton>
 
-<div class="infos-recipe" *ngIf="!loadingRecipe">
+<bra-nao-encontrada
+  *ngIf="naoEncontrada"
+  titulo="Essa receita saiu do cardápio"
+  mensagem="Ela pode ter sido removida por quem publicou ou o endereço está errado. Que tal procurar outra?"
+></bra-nao-encontrada>
+
+<div class="infos-recipe" *ngIf="!loadingRecipe && !naoEncontrada">
   <div class="main-info">
     <bra-recipe-images [images]="recipe"></bra-recipe-images>
     <bra-info-recipe *ngIf="recipe" [recipe]="recipe"></bra-info-recipe>

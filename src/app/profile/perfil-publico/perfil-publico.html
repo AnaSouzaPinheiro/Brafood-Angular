@@ -21,8 +21,14 @@
 </div>
 
 <!-- Erro -->
-<div class="perfil-erro" *ngIf="erro && !carregando">
-  <p>Usuário não encontrado.</p>
+<bra-nao-encontrada
+  *ngIf="naoEncontrado && !carregando"
+  titulo="Não achamos esse chef"
+  mensagem="O perfil pode ter mudado de apelido ou não existe mais. Enquanto isso, que tal estas receitas?"
+></bra-nao-encontrada>
+
+<div class="perfil-erro" *ngIf="erro && !naoEncontrado && !carregando">
+  <p>Não foi possível carregar o perfil. Tente de novo em instantes.</p>
 </div>
 
 <!-- Conteúdo -->

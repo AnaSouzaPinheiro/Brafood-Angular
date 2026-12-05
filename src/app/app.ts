@@ -46,20 +46,24 @@ export class App {
     if (this.isBrowser) this.ativarFadeDeImagens();
 
     if (this.isBrowser) {
+      // Decide já na abertura, pelo endereço: senão, num F5 em /login, a
+      // barra de navegação, as categorias e o rodapé apareciam enquanto a
+      // tela de login carregava, e sumiam em seguida.
+      this.showLayout = this.mostraLayout(window.location.pathname);
+
       this.router.events
         .pipe(filter((event) => event instanceof NavigationEnd))
         .subscribe((event: NavigationEnd) => {
-          const url = event.urlAfterRedirects.replace('/', '');
-          const hideOn = [
-            'login',
-            'cadastro',
-            'recuperar-senha',
-            'resetar-senha',
-          ];
-
-          this.showLayout = !hideOn.some((path) => url.startsWith(path));
+          this.showLayout = this.mostraLayout(event.urlAfterRedirects);
         });
     }
+  }
+
+  /** Telas de acesso (login, cadastro, senha) têm layout próprio, sem navbar nem rodapé */
+  private mostraLayout(url: string): boolean {
+    const caminho = url.replace(/^\//, '');
+    const semLayout = ['login', 'cadastro', 'recuperar-senha', 'resetar-senha'];
+    return !semLayout.some((p) => caminho.startsWith(p));
   }
 
   /**

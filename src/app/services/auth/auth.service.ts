@@ -62,8 +62,18 @@ export class AuthService extends BaseService {
       error: () => {},
     });
 
+    this.encerrarSessaoLocal();
+  }
+
+  /**
+   * Esquece a sessão só no navegador (sem chamar a API). Usado quando a API
+   * já disse que o token não vale mais (401): sessão vencida ou derrubada,
+   * por exemplo, por uma troca de senha em outro aparelho.
+   */
+  encerrarSessaoLocal() {
     this.user.set(null);
     this.token = null;
+    if (typeof window === 'undefined') return;
     localStorage.removeItem('user');
     localStorage.removeItem('userId');
     localStorage.removeItem('token');
@@ -101,12 +111,19 @@ export class AuthService extends BaseService {
     );
   }
 
+  /** Confere se o link de redefinição ainda vale (404 se usado, vencido ou inválido). */
+  verificarLinkRedefinicao(token: string): Observable<ApiResponse> {
+    return this.httpClient.get<ApiResponse>(
+      this.api(`senha/redefinir/${encodeURIComponent(token)}`),
+    );
+  }
+
   resetarSenha(
     token: string,
     senha: string,
     confirmarSenha: string,
   ): Observable<ApiResponse> {
-    return this.httpClient.post<ApiResponse>(this.url('resetar_senha.php'), {
+    return this.httpClient.post<ApiResponse>(this.api('senha/redefinir'), {
       token,
       senha,
       confirmarSenha,

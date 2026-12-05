@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { RecipeCard } from '../../recipe/recipe-card/recipe-card';
 import { PerfilPublico, PerfilPublicoService } from '../../services/perfil-publico/perfil-publico.service';
@@ -8,11 +9,13 @@ import { QuadroResumo, QuadroService } from '../../services/quadro/quadro.servic
 import { MediaUrlPipe } from '../../shared/pipes/media-url.pipe';
 import { RecipeCardSkeleton } from '../../shared/recipe-card-skeleton/recipe-card-skeleton';
 import { toSlug } from '../../utils/slug';
+import { NaoEncontrada } from '../../shared/nao-encontrada/nao-encontrada';
+import { tituloDaPagina } from '../../utils/titulo.strategy';
 
 @Component({
   selector: 'bra-perfil-publico',
   standalone: true,
-  imports: [CommonModule, RouterModule, RecipeCard, RecipeCardSkeleton, MediaUrlPipe],
+  imports: [CommonModule, RouterModule, RecipeCard, RecipeCardSkeleton, MediaUrlPipe, NaoEncontrada],
   templateUrl: './perfil-publico.html',
   styleUrl: './perfil-publico.scss',
 })
@@ -21,6 +24,8 @@ export class PerfilPublicoPage {
   quadros = signal<QuadroResumo[]>([]);
   carregando = true;
   erro = false;
+  /** Apelido que não existe (404): mostra o aviso de não encontrado */
+  naoEncontrado = false;
 
   private destroyRef = inject(DestroyRef);
 
@@ -29,6 +34,7 @@ export class PerfilPublicoPage {
     private router: Router,
     private perfilService: PerfilPublicoService,
     private quadroService: QuadroService,
+    private title: Title,
   ) {}
 
   ngOnInit() {
@@ -41,6 +47,7 @@ export class PerfilPublicoPage {
   private carregar(apelidoOuId: string) {
     this.perfil.set(null);
     this.erro = false;
+    this.naoEncontrado = false;
     this.carregando = true;
 
     if (!apelidoOuId) {
@@ -57,11 +64,13 @@ export class PerfilPublicoPage {
           return;
         }
         this.perfil.set(data);
+        this.title.setTitle(tituloDaPagina(`${data.usuario.nome} (@${data.usuario.apelido})`));
         this.carregando = false;
         this.carregarQuadros(data.usuario.apelido);
       },
-      error: () => {
+      error: (err) => {
         this.erro = true;
+        this.naoEncontrado = err?.status === 404;
         this.carregando = false;
       },
     });

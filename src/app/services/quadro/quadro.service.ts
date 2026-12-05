@@ -60,108 +60,104 @@ export interface QuadroResposta {
 /** Quadros de receitas salvas. O usuário vem do token, nunca do cliente. */
 @Injectable({ providedIn: 'root' })
 export class QuadroService extends BaseService {
+  // ---- leitura ---------------------------------------------------------------
+  listar(): Observable<QuadrosLista> {
+    return this.httpClient.get<QuadrosLista>(this.api('quadros'));
+  }
+
+  detalhe(id: number): Observable<QuadroDetalhe> {
+    return this.httpClient.get<QuadroDetalhe>(this.api(`quadros/${id}`));
+  }
+
+  /** Se a receita é favorita e em quais quadros ela está. */
+  estadoDaReceita(idReceita: number) {
+    return this.httpClient.get<EstadoReceita>(this.api(`receitas/${idReceita}/quadros`));
+  }
+
   // ---- compartilhar ----------------------------------------------------------
   definirPublico(id: number, publico: boolean) {
     return this.httpClient.put<QuadroResposta & { token?: string; publico?: boolean }>(
-      this.url('quadros.php'),
-      { id, publico },
+      this.api(`quadros/${id}/publico`),
+      { publico },
     );
   }
 
   /** Visão pública (sem login) de um quadro compartilhado. */
   publico(token: string): Observable<QuadroPublico> {
     return this.httpClient.get<QuadroPublico>(
-      this.url(`quadro_publico.php?token=${encodeURIComponent(token)}`),
+      this.api(`quadros/publico/${encodeURIComponent(token)}`),
     );
   }
 
   /** Quadros públicos de um usuário (perfil público). */
   publicosDoUsuario(apelido: string): Observable<QuadroResumo[]> {
     return this.httpClient.get<QuadroResumo[]>(
-      this.url(`quadro_publico.php?apelido=${encodeURIComponent(apelido)}`),
+      this.api(`usuarios/${encodeURIComponent(apelido)}/quadros`),
     );
   }
 
   // ---- ordenar ---------------------------------------------------------------
   reordenarQuadros(ordem: number[]) {
-    return this.httpClient.put<QuadroResposta>(this.url('quadros.php'), { ordem });
+    return this.httpClient.put<QuadroResposta>(this.api('quadros/ordem'), { ordem });
   }
 
   reordenarReceitas(idQuadro: number, ordemReceitas: number[]) {
-    return this.httpClient.put<QuadroResposta>(this.url('quadros.php'), {
-      idQuadro,
-      ordemReceitas,
-    });
+    return this.httpClient.put<QuadroResposta>(
+      this.api(`quadros/${idQuadro}/receitas/ordem`),
+      { ordem: ordemReceitas },
+    );
   }
 
   // ---- lista de compras --------------------------------------------------------
   listaDeCompras(idQuadro: number, idsReceitas: number[]): Observable<ReceitaCompras[]> {
     return this.httpClient.get<ReceitaCompras[]>(
-      this.url(`quadros.php?compras=${idQuadro}&ids=${idsReceitas.join(',')}`),
+      this.api(`quadros/${idQuadro}/compras?ids=${idsReceitas.join(',')}`),
     );
   }
 
-  listar(): Observable<QuadrosLista> {
-    return this.httpClient.get<QuadrosLista>(this.url('quadros.php'));
-  }
-
-  detalhe(id: number): Observable<QuadroDetalhe> {
-    return this.httpClient.get<QuadroDetalhe>(this.url(`quadros.php?id=${id}`));
-  }
-
-  /** Se a receita é favorita e em quais quadros ela está. */
-  estadoDaReceita(idReceita: number) {
-    return this.httpClient.get<EstadoReceita>(
-      this.url(`quadros.php?idReceita=${idReceita}`),
-    );
-  }
-
+  // ---- criar, editar, excluir ----------------------------------------------------
   /** Cria o quadro, opcionalmente já com receitas dentro. */
   criar(nome: string, descricao?: string | null, idsReceitas: number[] = []) {
-    return this.httpClient.post<QuadroResposta>(this.url('quadros.php'), {
+    return this.httpClient.post<QuadroResposta>(this.api('quadros'), {
       nome,
       descricao,
       idsReceitas,
     });
   }
 
-  adicionarVarias(idQuadro: number, idsReceitas: number[]) {
-    return this.httpClient.post<QuadroResposta>(this.url('quadros.php'), {
-      idQuadro,
-      idsReceitas,
-    });
-  }
-
   editar(id: number, nome: string, descricao?: string | null) {
-    return this.httpClient.put<QuadroResposta>(this.url('quadros.php'), {
-      id,
+    return this.httpClient.put<QuadroResposta>(this.api(`quadros/${id}`), {
       nome,
       descricao,
     });
   }
 
   excluir(id: number) {
-    return this.httpClient.request<QuadroResposta>('DELETE', this.url('quadros.php'), {
-      body: { id },
-    });
+    return this.httpClient.delete<QuadroResposta>(this.api(`quadros/${id}`));
   }
 
+  // ---- receitas do quadro ----------------------------------------------------------
   adicionarReceita(idQuadro: number, idReceita: number) {
-    return this.httpClient.post<QuadroResposta>(this.url('quadros.php'), {
-      idQuadro,
-      idReceita,
-    });
+    return this.adicionarVarias(idQuadro, [idReceita]);
   }
 
-  removerVarias(idQuadro: number, idsReceitas: number[]) {
-    return this.httpClient.request<QuadroResposta>('DELETE', this.url('quadros.php'), {
-      body: { idQuadro, idsReceitas },
+  adicionarVarias(idQuadro: number, idsReceitas: number[]) {
+    return this.httpClient.post<QuadroResposta>(this.api(`quadros/${idQuadro}/receitas`), {
+      idsReceitas,
     });
   }
 
   removerReceita(idQuadro: number, idReceita: number) {
-    return this.httpClient.request<QuadroResposta>('DELETE', this.url('quadros.php'), {
-      body: { idQuadro, idReceita },
-    });
+    return this.httpClient.delete<QuadroResposta>(
+      this.api(`quadros/${idQuadro}/receitas/${idReceita}`),
+    );
+  }
+
+  removerVarias(idQuadro: number, idsReceitas: number[]) {
+    return this.httpClient.request<QuadroResposta>(
+      'DELETE',
+      this.api(`quadros/${idQuadro}/receitas`),
+      { body: { idsReceitas } },
+    );
   }
 }

@@ -25,6 +25,12 @@
   flex-direction: column;
   gap: 6px;
 
+  // Largura total no celular sem o padding empurrar para fora da tela
+  &,
+  * {
+    box-sizing: border-box;
+  }
+
   @media (max-width: 768px) {
     top: auto;
     bottom: 0;
@@ -77,6 +83,21 @@ textarea {
     outline: 2px solid $tertiary-blue;
     border-color: transparent;
   }
+}
+
+.escolher {
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed $quaternary-blue;
+  background: none;
+  color: $secondary-blue;
+  cursor: pointer;
+
+  i { margin-right: 6px; }
+  &:hover { background: #e6ecfa; }
 }
 
 .visibilidade {
@@ -153,6 +174,9 @@ textarea {
   }
 
   .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     background: $primary-blue;
     color: white;
     &:disabled { opacity: 0.5; cursor: default; }

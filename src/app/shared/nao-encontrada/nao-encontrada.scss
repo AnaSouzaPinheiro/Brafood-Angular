@@ -1,0 +1,133 @@
+@use "variables" as *;
+@use "layout" as *;
+@use "grid" as *;
+
+.nao-encontrada {
+  @include page-container;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 32px 0 16px;
+}
+
+.aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  // Largura da tela no celular, no máximo 620px (sem o width, o margin auto
+  // no flex fazia o bloco crescer até o tamanho do texto e vazar da tela)
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+
+  .codigo {
+    font-size: clamp(5rem, 14vw, 8rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    @include gradient-text($quaternary-blue, $primary-blue);
+  }
+
+  h1 {
+    margin: 0;
+    text-wrap: balance;
+    color: $primary-blue;
+    @include section-title;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+    color: $tertiary-gray;
+    line-height: 1.5;
+  }
+}
+
+.busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 6px 6px 18px;
+  box-sizing: border-box;
+  border: 1.5px solid $secondary-gray;
+  border-radius: 999px;
+  background: #fff;
+  transition: border-color 0.2s ease;
+
+  &:focus-within {
+    border-color: $tertiary-blue;
+  }
+
+  i {
+    color: $primary-gray;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    font: inherit;
+    background: transparent;
+  }
+
+  button {
+    font: inherit;
+    padding: 9px 22px;
+    border: none;
+    border-radius: 999px;
+    background: $primary-blue;
+    color: #fff;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+.inicio {
+  color: $secondary-blue;
+  text-decoration: none;
+  font-weight: 500;
+
+  i {
+    margin-right: 6px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  h2 {
+    margin: 0;
+    color: $primary-blue;
+    @include page-subtitle;
+  }
+
+  .grade {
+    @include recipe-grid;
+  }
+}
+
+@media (max-width: 768px) {
+  .nao-encontrada {
+    gap: 36px;
+    padding-top: 20px;
+  }
+
+  .sugestoes h2 {
+    text-align: center;
+  }
+}

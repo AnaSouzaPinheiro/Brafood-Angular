@@ -22,6 +22,10 @@ export class ResetarSenha {
   redefinindo = false;
   token = '';
 
+  /** Situação do link: a tela só mostra o formulário se ele ainda valer */
+  link: 'verificando' | 'valido' | 'invalido' = 'verificando';
+  motivoLinkInvalido = '';
+
   constructor(
     private route: ActivatedRoute,
     private auth: AuthService,
@@ -29,11 +33,26 @@ export class ResetarSenha {
   ) {}
 
   ngOnInit() {
-    this.token = this.route.snapshot.params['token'];
+    this.token = this.route.snapshot.params['token'] ?? '';
+    if (typeof window === 'undefined') return; // no servidor (SSR) só a casca
 
-    if (!this.token) {
-      this.mensagem = 'Token inválido.';
-    }
+    // Link usado, vencido ou inventado: a API responde 404 com mensagem genérica
+    this.auth.verificarLinkRedefinicao(this.token).subscribe({
+      next: () => (this.link = 'valido'),
+      error: (err) => this.invalidarLink(err),
+    });
+  }
+
+  private invalidarLink(err: any) {
+    this.link = 'invalido';
+    this.motivoLinkInvalido =
+      err?.status === 429
+        ? (err.error?.mensagem ?? 'Muitas tentativas. Tente de novo em alguns minutos.')
+        : 'Este link de redefinição é inválido ou expirou. Peça um novo.';
+  }
+
+  pedirNovoLink() {
+    this.router.navigate(['/recuperar-senha']);
   }
 
   voltar() {
@@ -55,24 +74,32 @@ export class ResetarSenha {
       return;
     }
 
+    if (!this.validarSenhaFront()) {
+      this.mensagem = 'A senha não atende aos requisitos abaixo dos campos.';
+      return;
+    }
+
     this.redefinindo = true;
     this.auth
       .resetarSenha(this.token, this.senha, this.confirmarSenha)
-      .subscribe(
-        (res: any) => {
+      .subscribe({
+        next: (res) => {
           this.redefinindo = false;
-          this.mensagem = res.message || 'Senha redefinida com sucesso!';
-
-          if (res.success) {
-            this.sucesso = true;
-            setTimeout(() => this.router.navigate(['/login']), 2000);
+          this.sucesso = true;
+          this.mensagem = res.mensagem || 'Senha redefinida com sucesso!';
+          setTimeout(() => this.router.navigate(['/login']), 2000);
+        },
+        error: (err) => {
+          this.redefinindo = false;
+          // 404: o link deixou de valer (usado em outra aba ou venceu)
+          if (err?.status === 404) {
+            this.invalidarLink(err);
+            return;
           }
+          this.mensagem =
+            err?.error?.mensagem ?? 'Não foi possível conectar ao servidor. Tente de novo.';
         },
-        () => {
-          this.redefinindo = false;
-          this.mensagem = 'Erro ao conectar com o servidor.';
-        },
-      );
+      });
   }
 
   mudarCorErro(indice: number, cor: string) {

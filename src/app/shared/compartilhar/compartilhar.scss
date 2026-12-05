@@ -28,6 +28,7 @@
     left: 0;
     transform: none;
     width: 100%;
+    box-sizing: border-box; // senão o padding soma aos 100% e o painel vaza da tela
     border-radius: 22px 22px 0 0;
     padding: 18px 18px 26px;
   }

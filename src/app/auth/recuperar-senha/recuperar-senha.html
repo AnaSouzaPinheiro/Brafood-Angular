@@ -1,38 +1,47 @@
 <div class="container">
-  <a [routerLink]="'/home'">
-    <img
-      class="logo"
-      src="assets/imagens/icones/BraFoodLogoR.png"
-      srcset="assets/imagens/icones/BraFoodLogo-156.png 156w, assets/imagens/icones/BraFoodLogo-234.png 234w, assets/imagens/icones/BraFoodLogoR.png 640w"
-      sizes="150px"
-      alt="Logo BraFood"
-    />
-  </a>
-
-  <div class="modal">
-    <span class="back" (click)="voltar()">< Voltar</span>
-
-    <div class="infos">
-      <h1 class="title">Recuperar senha</h1>
-      <p class="description">
-        Informe seu e-mail e enviaremos instruções para redefinir sua senha.
-      </p>
+  <!-- Card dividido: marca à esquerda, formulário à direita (mesmo padrão do login) -->
+  <div class="card-dividido">
+    <div class="lado-marca">
+      <span class="bolha b1" aria-hidden="true"></span>
+      <span class="bolha b2" aria-hidden="true"></span>
+      <a class="selo-logo" [routerLink]="'/home'" aria-label="Ir para a página inicial">
+        <img
+          src="assets/imagens/icones/BraFoodLogoR.png"
+          srcset="assets/imagens/icones/BraFoodLogo-156.png 156w, assets/imagens/icones/BraFoodLogo-234.png 234w, assets/imagens/icones/BraFoodLogoR.png 640w"
+          sizes="(max-width: 720px) 68px, 150px"
+          alt="Logo BraFood"
+          width="150"
+          height="111"
+        />
+      </a>
+      <p class="frase">Acontece com todo mundo! Em instantes você volta pras suas receitas.</p>
     </div>
 
-    <form (ngSubmit)="enviar()">
-      <bra-input-acesso
-        [type]="'email'"
-        [(ngModel)]="email"
-        name="emailRecuperacao"
-        autocomplete="email"
-      ></bra-input-acesso>
+    <div class="modal">
+      <span class="back" (click)="voltar()">< Voltar</span>
 
-      <bra-alert type="error" *ngIf="erro">{{ erro }}</bra-alert>
-      <bra-alert type="success" *ngIf="sucesso">
-        {{ sucesso }} Confira também a caixa de spam.
-      </bra-alert>
+      <div class="infos">
+        <h1 class="title">Recuperar senha</h1>
+        <p class="description">
+          Informe seu e-mail e enviaremos instruções para redefinir sua senha.
+        </p>
+      </div>
 
-      <bra-custom-button label="Enviar instruções" [loading]="enviando" loadingLabel="Enviando..."></bra-custom-button>
-    </form>
+      <form (ngSubmit)="enviar()">
+        <bra-input-acesso
+          [type]="'email'"
+          [(ngModel)]="email"
+          name="emailRecuperacao"
+          autocomplete="email"
+        ></bra-input-acesso>
+
+        <bra-alert type="error" *ngIf="erro">{{ erro }}</bra-alert>
+        <bra-alert type="success" *ngIf="sucesso">
+          {{ sucesso }} Confira também a caixa de spam.
+        </bra-alert>
+
+        <bra-custom-button label="Enviar instruções" [loading]="enviando" loadingLabel="Enviando..."></bra-custom-button>
+      </form>
+    </div>
   </div>
 </div>
