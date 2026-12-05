@@ -19,6 +19,7 @@ export class ResetarSenha {
   confirmarSenha = '';
   mensagem = '';
   sucesso = false;
+  redefinindo = false;
   token = '';
 
   constructor(
@@ -40,6 +41,7 @@ export class ResetarSenha {
   }
 
   resetar() {
+    if (this.redefinindo || this.sucesso) return;
     this.mensagem = '';
     this.sucesso = false;
 
@@ -53,10 +55,12 @@ export class ResetarSenha {
       return;
     }
 
+    this.redefinindo = true;
     this.auth
       .resetarSenha(this.token, this.senha, this.confirmarSenha)
       .subscribe(
         (res: any) => {
+          this.redefinindo = false;
           this.mensagem = res.message || 'Senha redefinida com sucesso!';
 
           if (res.success) {
@@ -65,6 +69,7 @@ export class ResetarSenha {
           }
         },
         () => {
+          this.redefinindo = false;
           this.mensagem = 'Erro ao conectar com o servidor.';
         },
       );

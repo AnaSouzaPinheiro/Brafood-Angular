@@ -47,6 +47,6 @@
 
   <div class="rodape">
     <button type="button" class="btn-sec" (click)="fechar.emit()">Cancelar</button>
-    <button type="button" class="btn" (click)="salvar()" [disabled]="salvando">Salvar ordem</button>
+    <button type="button" class="btn" (click)="salvar()" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar ordem' }}</button>
   </div>
 </div>

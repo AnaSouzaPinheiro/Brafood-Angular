@@ -2,8 +2,14 @@
   [ngClass]="getClasses()"
   [routerLink]="route"
   [class.active]="active"
-  [disabled]="disabled"
+  [disabled]="disabled || loading"
+  [attr.aria-busy]="loading || null"
   (click)="onClick()"
 >
-  {{ label() }}
+  @if (loading) {
+    <i class="fa-solid fa-spinner fa-spin spinner" aria-hidden="true"></i>
+    {{ loadingLabel || label() }}
+  } @else {
+    {{ label() }}
+  }
 </button>

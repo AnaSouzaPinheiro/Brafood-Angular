@@ -64,8 +64,9 @@
 
       <bra-custom-button
         [type]="'add'"
-        [label]="loading ? 'Gerando...' : 'Gerar receita com IA'"
-        [disabled]="loading"
+        [label]="'Gerar receita com IA'"
+        [loading]="loading"
+        loadingLabel="Gerando..."
         (clicked)="gerarReceita()"
       ></bra-custom-button>
     </div>

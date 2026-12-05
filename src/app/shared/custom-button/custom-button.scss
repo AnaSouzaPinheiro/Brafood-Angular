@@ -31,6 +31,17 @@ button {
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  /* Carregando: continua legível (não fica "apagado" como desabilitado) */
+  &.loading {
+    opacity: 0.85;
+    cursor: progress;
+    gap: 8px;
+  }
+
+  .spinner {
+    font-size: 0.95em;
+  }
 }
 
 /* OTHER */

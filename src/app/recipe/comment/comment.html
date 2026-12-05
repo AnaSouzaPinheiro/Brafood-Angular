@@ -118,8 +118,9 @@
         </button>
         <bra-custom-button
           class="send"
-          [label]="enviandoResposta ? 'Enviando...' : 'Responder'"
-          [disabled]="enviandoResposta"
+          [label]="'Responder'"
+          [loading]="enviandoResposta"
+          loadingLabel="Enviando..."
           (clicked)="enviar()"
         ></bra-custom-button>
       </div>

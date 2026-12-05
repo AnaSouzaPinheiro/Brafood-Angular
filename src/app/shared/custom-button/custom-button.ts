@@ -27,6 +27,9 @@ export class CustomButton {
   @Input() route?: string;
   @Input() active = false;
   @Input() disabled = false;
+  /** Requisição em andamento: bloqueia o botão e mostra spinner + loadingLabel. */
+  @Input() loading = false;
+  @Input() loadingLabel = '';
 
   constructor(@Optional() private router: Router) {}
 
@@ -39,11 +42,12 @@ export class CustomButton {
     return {
       [this.type()]: true,
       active: this.isActive(),
-      disabled: this.disabled,
+      disabled: this.disabled || this.loading,
+      loading: this.loading,
     };
   }
 
   onClick() {
-    if (!this.disabled) this.clicked.emit();
+    if (!this.disabled && !this.loading) this.clicked.emit();
   }
 }

@@ -17,6 +17,7 @@ export class Login {
   email = '';
   senha = '';
   erro = '';
+  entrando = false;
 
   @ViewChildren(InputAcesso) inputsAcesso!: QueryList<InputAcesso>;
 
@@ -29,6 +30,7 @@ export class Login {
   ) {}
 
   entrar() {
+    if (this.entrando) return;
     this.erro = '';
 
     this.inputsAcesso.forEach((input) => input.markAsTouched());
@@ -41,8 +43,10 @@ export class Login {
     const returnUrl =
       this.route.snapshot.queryParamMap.get('returnUrl') || '/home';
 
+    this.entrando = true;
     this.authService.login(this.email, this.senha).subscribe(
       (res: any) => {
+        this.entrando = false;
         if (res.success) {
           // Salva o objeto completo retornado pelo backend (inclui is_admin)
           const userData = res.user ?? { id: res.id, email: this.email };
@@ -53,6 +57,7 @@ export class Login {
         }
       },
       (err) => {
+        this.entrando = false;
         // A API responde 401 (credenciais) e 429 (muitas tentativas) com a mensagem pronta
         this.erro =
           err.error?.message ||

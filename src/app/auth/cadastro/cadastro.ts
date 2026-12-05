@@ -26,6 +26,7 @@ export class Cadastro {
   senha = '';
   confirmarSenha = '';
   erros: string[] = [];
+  cadastrando = false;
 
   // Apelido: sugerido a partir do nome até a pessoa editar manualmente
   apelido = '';
@@ -114,6 +115,7 @@ export class Cadastro {
   }
 
   cadastrar() {
+    if (this.cadastrando) return;
     this.erros = [];
 
     this.inputsAcesso.forEach((input) => input.markAsTouched());
@@ -130,10 +132,12 @@ export class Cadastro {
     const returnUrl =
       this.route.snapshot.queryParamMap.get('returnUrl') || '/home';
 
+    this.cadastrando = true;
     this.authService
       .cadastro(this.nome, this.email, this.senha, this.confirmarSenha, this.apelido)
       .subscribe(
         (res: any) => {
+          this.cadastrando = false;
           if (res.success) {
             this.router.navigate(['/login'], {
               queryParams: { returnUrl },
@@ -149,6 +153,7 @@ export class Cadastro {
           }
         },
         () => {
+          this.cadastrando = false;
           this.erros = ['Erro ao conectar com o servidor.'];
         },
       );

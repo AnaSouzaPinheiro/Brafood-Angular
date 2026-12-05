@@ -47,7 +47,7 @@
              [type] explícito, então por padrão do HTML ele já é type="submit"
              dentro de um <form> — clicar OU apertar Enter em qualquer campo
              aciona o (ngSubmit) do form abaixo, sem duplicar a chamada. -->
-        <bra-custom-button label="Entrar"></bra-custom-button>
+        <bra-custom-button label="Entrar" [loading]="entrando" loadingLabel="Entrando..."></bra-custom-button>
       </form>
 
       <p class="cadastre">

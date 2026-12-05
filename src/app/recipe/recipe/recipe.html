@@ -140,9 +140,10 @@
                 <button type="button" class="acb-cancelar" (click)="cancelarEdicao()">Cancelar</button>
               }
               <bra-custom-button
-                [label]="enviandoComentario ? 'Salvando...' : (editandoAvaliacao ? 'Salvar alterações' : 'Publicar avaliação')"
-                [disabled]="enviandoComentario"
-                (click)="comentar()"
+                [label]="editandoAvaliacao ? 'Salvar alterações' : 'Publicar avaliação'"
+                [loading]="enviandoComentario"
+                loadingLabel="Salvando..."
+                (clicked)="comentar()"
               ></bra-custom-button>
             </div>
           </div>
