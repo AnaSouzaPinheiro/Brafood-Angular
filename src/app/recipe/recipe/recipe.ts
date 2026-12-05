@@ -26,6 +26,7 @@ import { InfoRecipe } from '../info-recipe/info-recipe';
 import { RecipeCredit } from '../recipe-credit/recipe-credit';
 import { RecipeImages } from '../recipe-images/recipe-images';
 import { tituloDaPagina } from '../../utils/titulo.strategy';
+import { NaoEncontrada } from '../../shared/nao-encontrada/nao-encontrada';
 
 const MIN_COMENTARIO = 3;
 const MAX_COMENTARIO = 1000;
@@ -45,6 +46,7 @@ const MAX_COMENTARIO = 1000;
     RecipeCredit,
     RouterModule,
     RecipeDetailSkeleton,
+    NaoEncontrada,
   ],
   templateUrl: './recipe.html',
   styleUrl: './recipe.scss',
@@ -70,6 +72,8 @@ export class Recipe {
   tentouComentar = false;
   comentarioTocado = false;
   loadingRecipe = true;
+  /** Receita apagada ou inexistente: mostra o aviso de não encontrada */
+  naoEncontrada = false;
   enviandoComentario = false;
 
   constructor(
@@ -103,6 +107,12 @@ export class Recipe {
       )
       .subscribe({
       next: (r: any) => {
+        // Receita apagada ou id inexistente
+        if (!r?.id) {
+          this.naoEncontrada = true;
+          this.loadingRecipe = false;
+          return;
+        }
         this.recipe = {
           id: Number(r.id),
           titulo: r.titulo,
@@ -153,7 +163,8 @@ export class Recipe {
         this.atualizarOG();
         this.carregarAvaliacao();
       },
-      error: () => {
+      error: (err) => {
+        this.naoEncontrada = err?.status === 404;
         this.loadingRecipe = false;
       },
     });
@@ -161,6 +172,7 @@ export class Recipe {
 
   /** Limpa os dados da receita anterior antes de carregar a próxima */
   private resetarEstado() {
+    this.naoEncontrada = false;
     this.recipe = undefined;
     this.comentarios = [];
     this.meuComentario = null;

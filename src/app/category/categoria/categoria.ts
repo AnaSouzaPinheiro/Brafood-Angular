@@ -20,13 +20,14 @@ import { ReceitaService } from '../../services/receita/receita.service';
 import { Categoria as CategoriaModel } from '../../model/categoria';
 import { Recipes } from '../../model/myrecipes';
 import { tituloDaPagina } from '../../utils/titulo.strategy';
+import { NaoEncontrada } from '../../shared/nao-encontrada/nao-encontrada';
 import { AuthService } from '../../services/auth/auth.service';
 import { ModalService } from '../../services/modal/modal.service';
 
 @Component({
   selector: 'bra-categoria',
   standalone: true,
-  imports: [BarraFiltros, CustomButton, RecipeCard, RecipeCardSkeleton, CommonModule, FormsModule],
+  imports: [BarraFiltros, CustomButton, RecipeCard, RecipeCardSkeleton, CommonModule, FormsModule, NaoEncontrada],
   templateUrl: './categoria.html',
   styleUrl: './categoria.scss',
 })
@@ -39,6 +40,8 @@ export class Categoria {
 
   categoriaTemReceitas = false;
   loadingCategoria = true;
+  /** Categoria que não existe (404): mostra o aviso de não encontrada */
+  naoEncontrada = false;
 
   begin = 0;
   end = 8;
@@ -81,6 +84,7 @@ export class Categoria {
       )
       .subscribe({
         next: (categoria) => {
+          this.naoEncontrada = false;
           this.categoria = categoria;
           this.title.setTitle(tituloDaPagina(categoria.nome));
 
@@ -95,7 +99,8 @@ export class Categoria {
           this.categoriaTemReceitas = false;
           this.buscarReceitas(true);
         },
-        error: () => {
+        error: (err) => {
+          this.naoEncontrada = err?.status === 404;
           this.loadingCategoria = false;
         },
       });

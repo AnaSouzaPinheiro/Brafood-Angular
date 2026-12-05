@@ -80,6 +80,11 @@ export class ReceitaService extends BaseService {
     });
   }
 
+  /** As receitas mais salvas, no formato dos cards (sugestões da página não encontrada) */
+  populares(limite = 4): Observable<any[]> {
+    return this.httpClient.get<any[]>(this.api(`receitas/populares?limite=${limite}`));
+  }
+
   // Lista receitas aleatórias pro slide da home
   listRandom(limit: number): Observable<Slide[]> {
     return this.httpClient.get<Slide[]>(

@@ -1,102 +1,109 @@
-<div class="img-container">
-  <div class="hero-skeleton" *ngIf="loadingCategoria"></div>
-  <ng-container *ngIf="!loadingCategoria">
-    <!-- WebP leve quando existir; aparece com fade ao terminar de carregar
-         (em vez de "pintar" de cima para baixo) -->
-    <img
-      [src]="fundoFalhou ? categoria?.fundo : fundoOtimizado"
-      [alt]="categoria?.nome"
-      class="background"
-      [class.carregada]="fundoCarregado"
-      (load)="fundoCarregado = true"
-      (error)="aoFalharFundo()"
-      fetchpriority="high"
-      decoding="async"
-    />
-    <div class="hero-texto">
-      <h1 class="title">{{ categoria?.nome }}</h1>
-      @if (categoriaTemReceitas && subcategoriaChips.length > 1) {
-        <div class="subcats" role="group" aria-label="Subcategorias">
-          <button type="button" [class.ativo]="subcatsMarcadas.length === 0" (click)="limparSubcats()">
-            Todas
-          </button>
-          @for (s of subcategoriaChips; track s.id) {
-            <button type="button" [class.ativo]="subcatsMarcadas.includes(s.id)" (click)="alternarSubcat(s.id)">
-              {{ s.nome }}
+@if (naoEncontrada) {
+  <bra-nao-encontrada
+    titulo="Essa categoria não existe"
+    mensagem="Ela pode ter sido renomeada ou removida. Dá uma olhada nas categorias lá em cima ou procure uma receita."
+  ></bra-nao-encontrada>
+} @else {
+  <div class="img-container">
+    <div class="hero-skeleton" *ngIf="loadingCategoria"></div>
+    <ng-container *ngIf="!loadingCategoria">
+      <!-- WebP leve quando existir; aparece com fade ao terminar de carregar
+           (em vez de "pintar" de cima para baixo) -->
+      <img
+        [src]="fundoFalhou ? categoria?.fundo : fundoOtimizado"
+        [alt]="categoria?.nome"
+        class="background"
+        [class.carregada]="fundoCarregado"
+        (load)="fundoCarregado = true"
+        (error)="aoFalharFundo()"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="hero-texto">
+        <h1 class="title">{{ categoria?.nome }}</h1>
+        @if (categoriaTemReceitas && subcategoriaChips.length > 1) {
+          <div class="subcats" role="group" aria-label="Subcategorias">
+            <button type="button" [class.ativo]="subcatsMarcadas.length === 0" (click)="limparSubcats()">
+              Todas
             </button>
-          }
-        </div>
-      }
-    </div>
-  </ng-container>
-</div>
-
-<!-- SKELETON enquanto a categoria e as receitas carregam -->
-<div class="content" *ngIf="loadingCategoria">
-  <bra-recipe-card-skeleton [count]="8"></bra-recipe-card-skeleton>
-</div>
-
-<ng-container *ngIf="!loadingCategoria">
-  <div class="barra-container" *ngIf="categoria && categoriaTemReceitas">
-    <bra-barra-filtros
-      [placeholder]="'Buscar em ' + categoria.nome + '...'"
-      modo="subcategoria"
-      [total]="RecipesFiltradas.length"
-      (filtrosChange)="onFiltrosChange($event)"
-      (buscaChange)="onBuscaChange($event)"
-    ></bra-barra-filtros>
+            @for (s of subcategoriaChips; track s.id) {
+              <button type="button" [class.ativo]="subcatsMarcadas.includes(s.id)" (click)="alternarSubcat(s.id)">
+                {{ s.nome }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </ng-container>
   </div>
 
-  <div class="content" *ngIf="categoria && RecipesFiltradas.length > 0">
-    <div class="cards">
-      @for (recipe of RecipesPage; track recipe.id) {
-      <bra-recipe-card
-        [recipe]="recipe"
-        [selectedSubcategories]="subcatsMarcadas"
-        cardExibir="subcategoria"
-      ></bra-recipe-card>
-      }
+  <!-- SKELETON enquanto a categoria e as receitas carregam -->
+  <div class="content" *ngIf="loadingCategoria">
+    <bra-recipe-card-skeleton [count]="8"></bra-recipe-card-skeleton>
+  </div>
+
+  <ng-container *ngIf="!loadingCategoria">
+    <div class="barra-container" *ngIf="categoria && categoriaTemReceitas">
+      <bra-barra-filtros
+        [placeholder]="'Buscar em ' + categoria.nome + '...'"
+        modo="subcategoria"
+        [total]="RecipesFiltradas.length"
+        (filtrosChange)="onFiltrosChange($event)"
+        (buscaChange)="onBuscaChange($event)"
+      ></bra-barra-filtros>
     </div>
-    <div class="pages">
+
+    <div class="content" *ngIf="categoria && RecipesFiltradas.length > 0">
+      <div class="cards">
+        @for (recipe of RecipesPage; track recipe.id) {
+        <bra-recipe-card
+          [recipe]="recipe"
+          [selectedSubcategories]="subcatsMarcadas"
+          cardExibir="subcategoria"
+        ></bra-recipe-card>
+        }
+      </div>
+      <div class="pages">
+        <bra-custom-button
+          [hidden]="RecipesFiltradas.length < end"
+          [label]="'Ver mais receitas'"
+          [type]="'comment'"
+          (click)="verMais()"
+        ></bra-custom-button>
+      </div>
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="categoria && categoriaTemReceitas && RecipesFiltradas.length === 0"
+    >
+      <i class="fa-solid fa-filter empty-icon-filter"></i>
+
+      <h2>
+        Nenhuma receita com esses filtros
+      </h2>
+
+      <p>Tente ajustar ou remover alguns filtros para ver mais receitas.</p>
+    </div>
+
+    <div class="empty-state" *ngIf="categoria && !categoriaTemReceitas">
+      <img [src]="categoria.icone" [alt]="categoria.nome" class="empty-icon" />
+
+      <h2>
+        Ainda não temos receitas nessa categoria
+        <i class="fa-solid fa-heart-crack"></i>
+      </h2>
+
+      <p>
+        Seja a primeira pessoa a compartilhar uma receita de {{
+        categoria.nome.toLowerCase() }}!
+      </p>
+
       <bra-custom-button
-        [hidden]="RecipesFiltradas.length < end"
-        [label]="'Ver mais receitas'"
-        [type]="'comment'"
-        (click)="verMais()"
+        [label]="'Adicionar receita'"
+        [type]="'add'"
+        (click)="adicionarReceita()"
       ></bra-custom-button>
     </div>
-  </div>
-
-  <div
-    class="empty-state"
-    *ngIf="categoria && categoriaTemReceitas && RecipesFiltradas.length === 0"
-  >
-    <i class="fa-solid fa-filter empty-icon-filter"></i>
-
-    <h2>
-      Nenhuma receita com esses filtros
-    </h2>
-
-    <p>Tente ajustar ou remover alguns filtros para ver mais receitas.</p>
-  </div>
-
-  <div class="empty-state" *ngIf="categoria && !categoriaTemReceitas">
-    <img [src]="categoria.icone" [alt]="categoria.nome" class="empty-icon" />
-
-    <h2>
-      Ainda não temos receitas nessa categoria
-      <i class="fa-solid fa-heart-crack"></i>
-    </h2>
-
-    <p>
-      Seja a primeira pessoa a compartilhar uma receita de {{
-      categoria.nome.toLowerCase() }}!
-    </p>
-
-    <bra-custom-button
-      [label]="'Adicionar receita'"
-      [type]="'add'"
-      (click)="adicionarReceita()"
-    ></bra-custom-button>
-  </div>
-</ng-container>
+  </ng-container>
+}

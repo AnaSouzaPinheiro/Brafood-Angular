@@ -182,5 +182,12 @@ export const routes: Routes = [
       import('./admin/painel-admin/painel-admin').then((m) => m.PainelAdmin),
     canActivate: [AuthGuard, AdminGuard],
   },
-  { path: '**', redirectTo: 'home' },
+  // Endereço que não existe: página "não encontrada" (sem redirecionar,
+  // para a pessoa entender o que houve e o Google não indexar o endereço)
+  {
+    path: '**',
+    title: 'Página não encontrada',
+    loadComponent: () =>
+      import('./shared/nao-encontrada/nao-encontrada').then((m) => m.NaoEncontrada),
+  },
 ];
