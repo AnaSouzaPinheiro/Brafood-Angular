@@ -199,8 +199,8 @@
   }
 }
 
-// Celular: sem cartão e sem foto de fundo. Faixa da marca no topo, encostada
-// nas bordas, e o formulário logo abaixo, ocupando o resto da tela.
+// Celular: sem cartão. Faixa da marca no topo, encostada nas bordas, e o
+// formulário logo abaixo, sobre a ilustração de comida bem clarinha.
 @media (max-width: 720px) {
   // Estica até o copyright (sem bloco branco sobrando embaixo)
   .container:has(.card-dividido) {
@@ -211,7 +211,10 @@
     min-height: 0;
     padding: 0;
     overflow: visible;
-    background: #fff;
+    // Véu branco por cima da ilustração: fica só uma textura suave
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)),
+      url("/assets/imagens/fundos/comida.png") center top / cover no-repeat;
   }
 
   .card-dividido {
@@ -223,8 +226,10 @@
     min-height: 0;
     border-radius: 0;
     box-shadow: none;
+    background: transparent;
 
     .modal {
+      background: transparent;
       flex: 1;
       width: 100%;
       max-width: none;
