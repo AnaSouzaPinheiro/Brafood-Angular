@@ -1,13 +1,12 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { QuadroResumo, QuadroService } from '../../services/quadro/quadro.service';
 import { ToastService } from '../../services/toast/toast.service';
 import { MediaUrlPipe } from '../../shared/pipes/media-url.pipe';
 import { Perfil } from '../perfil/perfil';
-import { SeletorReceitas } from '../seletor-receitas/seletor-receitas';
+import { EditarQuadro } from '../editar-quadro/editar-quadro';
 
 /** Área "Salvas": mosaicos com o quadro fixo Favoritos + quadros do usuário. */
 @Component({
@@ -17,9 +16,8 @@ import { SeletorReceitas } from '../seletor-receitas/seletor-receitas';
     Perfil,
     RouterModule,
     CommonModule,
-    FormsModule,
     MediaUrlPipe,
-    SeletorReceitas,
+    EditarQuadro,
     CdkDropList,
     CdkDrag,
   ],
@@ -31,13 +29,8 @@ export class Favoritas implements OnInit {
   favoritos = { total: 0, capas: [] as string[] };
   quadros: QuadroResumo[] = [];
 
+  /** Janela de novo quadro aberta */
   criando = false;
-  novoNome = '';
-  novaDescricao = '';
-  salvando = false;
-  /** Receitas salvas escolhidas para já entrar no quadro novo. */
-  idsEscolhidos: number[] = [];
-  seletorAberto = false;
 
   constructor(
     private quadroService: QuadroService,
@@ -100,25 +93,9 @@ export class Favoritas implements OnInit {
     return [0, 1, 2, 3].map((i) => capas[i] ?? null);
   }
 
-  criarQuadro() {
-    const nome = this.novoNome.trim();
-    if (!nome || this.salvando) return;
-    this.salvando = true;
-
-    this.quadroService.criar(nome, this.novaDescricao.trim() || null, this.idsEscolhidos).subscribe({
-      next: () => {
-        this.salvando = false;
-        this.criando = false;
-        this.novoNome = '';
-        this.novaDescricao = '';
-        this.idsEscolhidos = [];
-        this.toast.show('Quadro criado!', 'success');
-        this.carregar();
-      },
-      error: (err) => {
-        this.salvando = false;
-        this.toast.show(err?.error?.error ?? 'Erro ao criar quadro', 'error');
-      },
-    });
+  quadroCriado() {
+    this.criando = false;
+    this.toast.show('Quadro criado!', 'success');
+    this.carregar();
   }
 }
