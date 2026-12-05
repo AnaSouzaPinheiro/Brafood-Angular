@@ -1,18 +1,37 @@
 name: Deploy Front
 
+# Testes a cada push na develop e na main. O deploy só acontece na main,
+# e só se os testes passarem: com teste quebrado, o site fica na versão anterior.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
-concurrency:
-  group: deploy-front-prod
-  cancel-in-progress: false
-
 jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Rodar testes (Chrome sem janela)
+        run: npm run test:ci
+
   deploy:
+    needs: testes
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+    concurrency:
+      group: deploy-front-prod
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
