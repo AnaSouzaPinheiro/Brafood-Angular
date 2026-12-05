@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AuthGuard } from './services/auth/auth-guard';
 import { alteracoesGuard } from './services/auth/alteracoes-guard';
 import { AdminGuard } from './services/admin/admin-guard';
+import { visitanteGuard } from './services/auth/visitante-guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -14,11 +15,13 @@ export const routes: Routes = [
     title: 'Cadastro',
     loadComponent: () =>
       import('./auth/cadastro/cadastro').then((m) => m.Cadastro),
+    canActivate: [visitanteGuard],
   },
   {
     path: 'login',
     title: 'Entrar',
     loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+    canActivate: [visitanteGuard],
   },
   {
     path: 'receita/:nome/:id',
@@ -134,12 +137,17 @@ export const routes: Routes = [
       import('./auth/recuperar-senha/recuperar-senha').then(
         (m) => m.RecuperarSenha,
       ),
+    // Logado, a troca de senha é pelo "Editar perfil"
+    canActivate: [visitanteGuard],
+    data: { redirecionarLogado: '/perfil/editar' },
   },
   {
     path: 'resetar-senha/:token',
     title: 'Redefinir senha',
     loadComponent: () =>
       import('./auth/resetar-senha/resetar-senha').then((m) => m.ResetarSenha),
+    canActivate: [visitanteGuard],
+    data: { redirecionarLogado: '/perfil/editar' },
   },
   {
     path: 'termos',

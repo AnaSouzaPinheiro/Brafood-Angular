@@ -62,8 +62,18 @@ export class AuthService extends BaseService {
       error: () => {},
     });
 
+    this.encerrarSessaoLocal();
+  }
+
+  /**
+   * Esquece a sessão só no navegador (sem chamar a API). Usado quando a API
+   * já disse que o token não vale mais (401): sessão vencida ou derrubada,
+   * por exemplo, por uma troca de senha em outro aparelho.
+   */
+  encerrarSessaoLocal() {
     this.user.set(null);
     this.token = null;
+    if (typeof window === 'undefined') return;
     localStorage.removeItem('user');
     localStorage.removeItem('userId');
     localStorage.removeItem('token');
