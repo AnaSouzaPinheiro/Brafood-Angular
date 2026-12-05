@@ -101,12 +101,19 @@ export class AuthService extends BaseService {
     );
   }
 
+  /** Confere se o link de redefinição ainda vale (404 se usado, vencido ou inválido). */
+  verificarLinkRedefinicao(token: string): Observable<ApiResponse> {
+    return this.httpClient.get<ApiResponse>(
+      this.api(`senha/redefinir/${encodeURIComponent(token)}`),
+    );
+  }
+
   resetarSenha(
     token: string,
     senha: string,
     confirmarSenha: string,
   ): Observable<ApiResponse> {
-    return this.httpClient.post<ApiResponse>(this.url('resetar_senha.php'), {
+    return this.httpClient.post<ApiResponse>(this.api('senha/redefinir'), {
       token,
       senha,
       confirmarSenha,

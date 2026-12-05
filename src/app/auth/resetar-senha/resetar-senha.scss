@@ -2,12 +2,15 @@
 @use "layout" as *;
 @use "auth" as *;
 
+// Um campo embaixo do outro: no card dividido o formulário tem meia tela
 .inputs {
   gap: 20px;
   display: flex;
+  flex-direction: column;
+  width: min(380px, 100%);
 
-  @media (max-width: 1185px) {
-    flex-direction: column;
+  bra-input-acesso {
+    width: 100%;
   }
 }
 
@@ -30,4 +33,26 @@ form {
   form {
     gap: 25px;
   }
+}
+
+// Computador: pouco conteúdo, então tudo junto no centro do card (o
+// space-evenly do login espalharia título e campos pela altura toda)
+@media (min-width: 721px) {
+  .card-dividido .modal {
+    justify-content: center;
+  }
+
+  // Frase centralizada e da largura dos campos, alinhada com o título
+  .description {
+    max-width: 380px;
+    margin: 6px auto 0;
+    text-align: center;
+  }
+}
+
+.conferindo {
+  margin: 0;
+  color: $secondary-blue;
+
+  i { margin-right: 6px; }
 }

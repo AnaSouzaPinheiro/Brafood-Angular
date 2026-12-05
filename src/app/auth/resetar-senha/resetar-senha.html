@@ -1,62 +1,83 @@
 <div class="container">
-  <a [routerLink]="'/home'">
-    <img
-      class="logo"
-      src="assets/imagens/icones/BraFoodLogoR.png"
-      srcset="assets/imagens/icones/BraFoodLogo-156.png 156w, assets/imagens/icones/BraFoodLogo-234.png 234w, assets/imagens/icones/BraFoodLogoR.png 640w"
-      sizes="150px"
-      alt="Logo BraFood"
-    />
-  </a>
-
-  <div class="modal">
-    <span class="back" (click)="voltar()">< Voltar</span>
-
-    <div class="infos">
-      <h1 class="title">Redefinir senha</h1>
-      <p class="description">
-        Digite sua nova senha abaixo para concluir a redefinição.
-      </p>
+  <!-- Card dividido: marca à esquerda, formulário à direita (mesmo padrão do login) -->
+  <div class="card-dividido">
+    <div class="lado-marca">
+      <span class="bolha b1" aria-hidden="true"></span>
+      <span class="bolha b2" aria-hidden="true"></span>
+      <a class="selo-logo" [routerLink]="'/home'" aria-label="Ir para a página inicial">
+        <img
+          src="assets/imagens/icones/BraFoodLogoR.png"
+          srcset="assets/imagens/icones/BraFoodLogo-156.png 156w, assets/imagens/icones/BraFoodLogo-234.png 234w, assets/imagens/icones/BraFoodLogoR.png 640w"
+          sizes="(max-width: 720px) 68px, 150px"
+          alt="Logo BraFood"
+          width="150"
+          height="111"
+        />
+      </a>
+      <p class="frase">Quase lá! Crie uma senha nova e volte pra cozinha.</p>
     </div>
 
-    <form (ngSubmit)="resetar()">
-      <div class="inputs">
-        <!-- Senha -->
-        <bra-input-acesso
-          [type]="'senha'"
-          [(ngModel)]="senha"
-          name="senha"
-          placeholder="Nova senha"
-          autocomplete="new-password"
-          (input)="validarSenhaFront()"
-        ></bra-input-acesso>
+    <div class="modal">
+      <span class="back" (click)="voltar()">< Voltar</span>
 
-        <!-- Confirmar senha -->
-        <bra-input-acesso
-          [type]="'confirmarSenha'"
-          [(ngModel)]="confirmarSenha"
-          name="confirmarSenha"
-          placeholder="Confirmar senha"
-          autocomplete="new-password"
-          (input)="validarSenhaFront()"
-        ></bra-input-acesso>
-      </div>
+      @if (link === 'verificando') {
+        <p class="conferindo" role="status">
+          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Conferindo o link…
+        </p>
+      } @else if (link === 'invalido') {
+        <div class="infos">
+          <h1 class="title">Link indisponível</h1>
+          <p class="description">{{ motivoLinkInvalido }}</p>
+        </div>
+        <bra-custom-button label="Pedir novo link" (clicked)="pedirNovoLink()"></bra-custom-button>
+      } @else {
+        <div class="infos">
+          <h1 class="title">Redefinir senha</h1>
+          <p class="description">
+            Digite sua nova senha abaixo para concluir a redefinição.
+          </p>
+        </div>
 
-      <ul id="rules">
-        Sua senha deve atender aos seguintes requisitos
-        <li id="r0">8 caracteres mínimo</li>
-        <li id="r1">1 dígito</li>
-        <li id="r2">1 minúscula</li>
-        <li id="r3">1 maiúscula</li>
-        <li id="r4">1 carácter especial (ex : ! &#64; # $)</li>
-      </ul>
+        <form (ngSubmit)="resetar()">
+          <div class="inputs">
+            <!-- Senha -->
+            <bra-input-acesso
+              [type]="'senha'"
+              [(ngModel)]="senha"
+              name="senha"
+              placeholder="Nova senha"
+              autocomplete="new-password"
+              (input)="validarSenhaFront()"
+            ></bra-input-acesso>
 
-      <bra-alert type="error" *ngIf="mensagem && !sucesso">{{ mensagem }}</bra-alert>
-      <bra-alert type="success" *ngIf="sucesso">
-        {{ mensagem }} Redirecionando para o login…
-      </bra-alert>
+            <!-- Confirmar senha -->
+            <bra-input-acesso
+              [type]="'confirmarSenha'"
+              [(ngModel)]="confirmarSenha"
+              name="confirmarSenha"
+              placeholder="Confirmar senha"
+              autocomplete="new-password"
+              (input)="validarSenhaFront()"
+            ></bra-input-acesso>
+          </div>
 
-      <bra-custom-button label="Redefinir" [loading]="redefinindo" [disabled]="sucesso" loadingLabel="Redefinindo..."></bra-custom-button>
-    </form>
+          <ul id="rules">
+            Sua senha deve atender aos seguintes requisitos
+            <li id="r0">8 caracteres mínimo</li>
+            <li id="r1">1 dígito</li>
+            <li id="r2">1 minúscula</li>
+            <li id="r3">1 maiúscula</li>
+            <li id="r4">1 carácter especial (ex : ! &#64; # $)</li>
+          </ul>
+
+          <bra-alert type="error" *ngIf="mensagem && !sucesso">{{ mensagem }}</bra-alert>
+          <bra-alert type="success" *ngIf="sucesso">
+            {{ mensagem }} Redirecionando para o login…
+          </bra-alert>
+
+          <bra-custom-button label="Redefinir" [loading]="redefinindo" [disabled]="sucesso" loadingLabel="Redefinindo..."></bra-custom-button>
+        </form>
+      }
+    </div>
   </div>
 </div>
