@@ -60,6 +60,7 @@ export class AddRecipe {
 
   porcaoSelecionada: Option[] = [];
   tentouEnviar = false;
+  enviando = false;
   erroImagem: string | null = null;
 
   // Crédito de fonte — true = receita autoral (padrão)
@@ -386,6 +387,7 @@ export class AddRecipe {
   }
 
   salvar() {
+    if (this.enviando) return;
     this.tentouEnviar = true;
     this.form.markAllAsTouched();
 
@@ -458,10 +460,12 @@ export class AddRecipe {
       video_url: this.receitaPropria ? null : fv.video_url?.trim() || null,
     };
 
+    this.enviando = true;
     this.receitaService
       .addReceita(receitaPronta, this.capaSelecionada, this.galeriaSelecionada)
       .subscribe({
         next: (res) => {
+          this.enviando = false;
           if (res?.success) {
             this.salvou = true;
             if (this.timerRascunho) clearTimeout(this.timerRascunho);
@@ -488,6 +492,7 @@ export class AddRecipe {
           }
         },
         error: (err) => {
+          this.enviando = false;
           this.modalService.open({
             type: 'error',
             title: 'Erro',

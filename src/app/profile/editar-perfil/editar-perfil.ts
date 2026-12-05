@@ -232,7 +232,10 @@ export class EditarPerfil implements OnInit {
     }
   }
 
+  salvando = false;
+
   editarPerfil() {
+    if (this.salvando) return;
     this.form.markAllAsTouched();
 
     if (this.form.pending) {
@@ -258,10 +261,12 @@ export class EditarPerfil implements OnInit {
       ...this.form.value,
     };
 
+    this.salvando = true;
     this.usuarioService
       .editarUsuario(this.idUser, payload, this.arquivoSelecionado!)
       .subscribe({
         next: (res) => {
+          this.salvando = false;
           if (res?.success) {
             // Mantém menu, abas e "Ver meu perfil" com o apelido/nome novos
             this.auth.atualizarUsuario({
@@ -289,6 +294,7 @@ export class EditarPerfil implements OnInit {
           }
         },
         error: (err) => {
+          this.salvando = false;
           this.logger.error('Erro ao atualizar perfil:', err);
           this.modalService.open({
             type: 'error',

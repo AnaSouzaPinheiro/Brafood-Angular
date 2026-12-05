@@ -56,7 +56,7 @@
         {{ mensagem }} Redirecionando para o login…
       </bra-alert>
 
-      <bra-custom-button label="Redefinir"></bra-custom-button>
+      <bra-custom-button label="Redefinir" [loading]="redefinindo" [disabled]="sucesso" loadingLabel="Redefinindo..."></bra-custom-button>
     </form>
   </div>
 </div>

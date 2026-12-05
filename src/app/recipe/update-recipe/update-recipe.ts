@@ -70,6 +70,7 @@ export class UpdateRecipe implements OnInit {
 
   porcaoSelecionada: Option[] = [];
   tentouEnviar = false;
+  salvando = false;
 
   // Crédito de fonte — true = receita autoral (padrão)
   receitaPropria = true;
@@ -402,6 +403,7 @@ export class UpdateRecipe implements OnInit {
   }
 
   salvar() {
+    if (this.salvando) return;
     this.tentouEnviar = true;
     this.form.markAllAsTouched();
 
@@ -454,6 +456,7 @@ export class UpdateRecipe implements OnInit {
       video_url: this.receitaPropria ? null : fv.video_url?.trim() || null,
     };
 
+    this.salvando = true;
     this.receitaService
       .updateReceita(
         this.idReceita,
@@ -464,6 +467,7 @@ export class UpdateRecipe implements OnInit {
       )
       .subscribe({
         next: (res) => {
+          this.salvando = false;
           if (res?.success) {
             this.salvou = true;
             const idUsuario =
@@ -487,6 +491,7 @@ export class UpdateRecipe implements OnInit {
           }
         },
         error: (err) => {
+          this.salvando = false;
           this.logger.error('Erro ao atualizar receita:', err);
           this.modalService.open({
             type: 'error',

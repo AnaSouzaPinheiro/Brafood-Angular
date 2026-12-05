@@ -18,6 +18,7 @@ export class RecuperarSenha {
   email = '';
   erro = '';
   sucesso = '';
+  enviando = false;
 
   constructor(private auth: AuthService, private router: Router) {}
 
@@ -26,6 +27,7 @@ export class RecuperarSenha {
   }
 
   enviar() {
+    if (this.enviando) return;
     this.erro = '';
     this.sucesso = '';
 
@@ -34,8 +36,10 @@ export class RecuperarSenha {
       return;
     }
 
+    this.enviando = true;
     this.auth.solicitarRecuperacao(this.email).subscribe(
       (res: any) => {
+        this.enviando = false;
         if (res.success) {
           this.sucesso = res.message || 'Enviamos um link para seu e-mail!';
         } else {
@@ -43,6 +47,7 @@ export class RecuperarSenha {
         }
       },
       () => {
+        this.enviando = false;
         this.erro = 'Erro ao conectar com o servidor.';
       }
     );

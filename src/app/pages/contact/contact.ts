@@ -20,6 +20,7 @@ import { BraInput } from '../../shared/input/input';
 export class Contact {
   form: FormGroup;
   tentouEnviar = false;
+  enviando = false;
 
   constructor(
     private fb: FormBuilder,
@@ -56,6 +57,7 @@ export class Contact {
   }
 
   enviar() {
+    if (this.enviando) return;
     this.tentouEnviar = true;
     this.form.markAllAsTouched();
 
@@ -69,8 +71,10 @@ export class Contact {
 
     const emailMsg = this.form.value;
 
+    this.enviando = true;
     this.enviaEmailService.enviarEmail(emailMsg).subscribe({
       next: (res) => {
+        this.enviando = false;
         if (res?.success) {
           this.form.reset();
           this.tentouEnviar = false;
@@ -92,6 +96,7 @@ export class Contact {
         }
       },
       error: (err) => {
+        this.enviando = false;
         this.modalService.open({
           type: 'error',
           title: 'Erro',

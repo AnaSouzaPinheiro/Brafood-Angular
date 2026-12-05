@@ -173,6 +173,8 @@
       <bra-custom-button
         [type]="'add'"
         [label]="'Salvar alterações'"
+        [loading]="salvando"
+        loadingLabel="Salvando..."
         (clicked)="editarPerfil()"
       ></bra-custom-button>
     </div>

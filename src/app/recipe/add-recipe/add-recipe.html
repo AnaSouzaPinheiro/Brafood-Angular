@@ -191,6 +191,8 @@
       class="salvar"
       [type]="'add'"
       [label]="'Enviar receita'"
+      [loading]="enviando"
+      loadingLabel="Enviando..."
       (clicked)="salvar()"
     ></bra-custom-button>
   </form>
