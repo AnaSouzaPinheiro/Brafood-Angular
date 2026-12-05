@@ -25,6 +25,7 @@ import { Comment } from '../comment/comment';
 import { InfoRecipe } from '../info-recipe/info-recipe';
 import { RecipeCredit } from '../recipe-credit/recipe-credit';
 import { RecipeImages } from '../recipe-images/recipe-images';
+import { tituloDaPagina } from '../../utils/titulo.strategy';
 
 const MIN_COMENTARIO = 3;
 const MAX_COMENTARIO = 1000;
@@ -214,7 +215,7 @@ export class Recipe {
     const url = typeof window !== 'undefined' ? window.location.href : '';
 
     // Título da aba
-    this.titleService.setTitle(`${titulo} | BraFood`);
+    this.titleService.setTitle(tituloDaPagina(titulo));
 
     // Open Graph
     this.meta.updateTag({ property: 'og:title', content: titulo });

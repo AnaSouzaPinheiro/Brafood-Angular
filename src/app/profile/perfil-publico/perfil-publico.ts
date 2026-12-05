@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { RecipeCard } from '../../recipe/recipe-card/recipe-card';
 import { PerfilPublico, PerfilPublicoService } from '../../services/perfil-publico/perfil-publico.service';
@@ -8,6 +9,7 @@ import { QuadroResumo, QuadroService } from '../../services/quadro/quadro.servic
 import { MediaUrlPipe } from '../../shared/pipes/media-url.pipe';
 import { RecipeCardSkeleton } from '../../shared/recipe-card-skeleton/recipe-card-skeleton';
 import { toSlug } from '../../utils/slug';
+import { tituloDaPagina } from '../../utils/titulo.strategy';
 
 @Component({
   selector: 'bra-perfil-publico',
@@ -29,6 +31,7 @@ export class PerfilPublicoPage {
     private router: Router,
     private perfilService: PerfilPublicoService,
     private quadroService: QuadroService,
+    private title: Title,
   ) {}
 
   ngOnInit() {
@@ -57,6 +60,7 @@ export class PerfilPublicoPage {
           return;
         }
         this.perfil.set(data);
+        this.title.setTitle(tituloDaPagina(`${data.usuario.nome} (@${data.usuario.apelido})`));
         this.carregando = false;
         this.carregarQuadros(data.usuario.apelido);
       },

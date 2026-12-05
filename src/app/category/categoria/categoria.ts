@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap } from 'rxjs/operators';
 
@@ -18,6 +19,7 @@ import { ReceitaService } from '../../services/receita/receita.service';
 
 import { Categoria as CategoriaModel } from '../../model/categoria';
 import { Recipes } from '../../model/myrecipes';
+import { tituloDaPagina } from '../../utils/titulo.strategy';
 import { AuthService } from '../../services/auth/auth.service';
 import { ModalService } from '../../services/modal/modal.service';
 
@@ -60,6 +62,7 @@ export class Categoria {
     private receitaService: ReceitaService,
     private categoriaService: CategoriaService,
     private filterService: FilterStateService,
+    private title: Title,
   ) {
     this.filtros = this.filterService.filtroInicial();
   }
@@ -79,6 +82,7 @@ export class Categoria {
       .subscribe({
         next: (categoria) => {
           this.categoria = categoria;
+          this.title.setTitle(tituloDaPagina(categoria.nome));
 
           this.subcategoriaChips = categoria.subcategorias.map((s) => ({
             id: s.id,

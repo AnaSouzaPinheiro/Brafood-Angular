@@ -7,6 +7,7 @@ import { QuadroPublico as DadosQuadroPublico, QuadroService } from '../../servic
 import { Compartilhar } from '../../shared/compartilhar/compartilhar';
 import { MediaUrlPipe } from '../../shared/pipes/media-url.pipe';
 import { RecipeCardSkeleton } from '../../shared/recipe-card-skeleton/recipe-card-skeleton';
+import { tituloDaPagina } from '../../utils/titulo.strategy';
 
 /** Quadro compartilhado por link — qualquer pessoa vê, ninguém edita. */
 @Component({
@@ -44,7 +45,7 @@ export class QuadroPublicoPage implements OnInit {
       next: (res) => {
         this.dados = res;
         this.carregando = false;
-        this.title.setTitle(`${res.quadro.nome} — quadro de ${res.autor.nome} | BraFood`);
+        this.title.setTitle(tituloDaPagina(`${res.quadro.nome} — quadro de ${res.autor.nome}`));
       },
       error: () => {
         this.erro = true;
